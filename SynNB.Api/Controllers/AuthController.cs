@@ -316,7 +316,7 @@ public async Task<IActionResult> ChangePassword(
 
             // Frontend adresin farklıysa bu adresi güncelle.
             var frontendUrl =
-                "http://YOUR_IP:5173/reset-password";
+    "https://synnb.vercel.app/reset-password";
 
             var resetUrl =
                 $"{frontendUrl}?token={Uri.EscapeDataString(token)}";

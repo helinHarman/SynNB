@@ -1,48 +1,37 @@
 
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using System.Net;
-using System.Net.Sockets;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// API tüm ağ arayüzlerinden 5128 portunda dinlesin.
-builder.WebHost.UseUrls("http://0.0.0.0:5128");
+// Railway port ayarı
+var port = Environment.GetEnvironmentVariable("PORT") ?? "5128";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
-// CORS
+// CORS ayarları
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("SynNBFrontend", policy =>
     {
         policy
-            .SetIsOriginAllowed(origin =>
-            {
-                if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
-                    return false;
-
-                if (uri.Scheme != "http")
-                    return false;
-
-                if (uri.IsLoopback)
-                    return true;
-
-                return IPAddress.TryParse(uri.Host, out var ip)
-                    && ip.AddressFamily == AddressFamily.InterNetwork
-                    && !IPAddress.IsLoopback(ip);
-            })
+            .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 
-// PostgreSQL / Supabase bağlantısı
+// Supabase PostgreSQL bağlantısı
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");
 
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        "Veritabanı bağlantısı bulunamadı. ConnectionStrings ayarını kontrol edin.");
+        "Veritabanı bağlantısı bulunamadı.");
 }
 
 var normalizedConnectionString =
@@ -81,21 +70,19 @@ static string NormalizeConnectionString(string connectionString)
     }
 
     var uri = new Uri(connectionString);
-
     var userInfo = uri.UserInfo.Split(':', 2);
 
-    if (userInfo.Length < 2 || string.IsNullOrWhiteSpace(userInfo[1]))
+    if (userInfo.Length < 2 ||
+        string.IsNullOrWhiteSpace(userInfo[1]))
     {
         throw new InvalidOperationException(
-            "Supabase bağlantı URL'sinde kullanıcı adı veya şifre eksik.");
+            "Supabase bağlantı bilgileri eksik.");
     }
 
     var database = uri.AbsolutePath.TrimStart('/');
 
     if (string.IsNullOrWhiteSpace(database))
-    {
         database = "postgres";
-    }
 
     var dbBuilder = new NpgsqlConnectionStringBuilder
     {
