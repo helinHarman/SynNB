@@ -1,12 +1,19 @@
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { API_URL } from "../config";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 function Login() {
   const navigate = useNavigate()
-  const destination =
-  location.state?.from?.pathname || "/profile";
+  const location = useLocation()
+  const destination = location.state?.from?.pathname || "/profile"
 
-navigate(destination, { replace: true });
+  // Already logged in? Redirect away from the login page.
+  // navigate() must run in an effect, not during render.
+  useEffect(() => {
+    if (localStorage.getItem("synnbUser")) {
+      navigate(destination, { replace: true })
+    }
+  }, [navigate, destination])
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
@@ -22,10 +29,7 @@ navigate(destination, { replace: true });
     setLoading(true)
 
     try {
-      const apiUrl =
-        import.meta.env.VITE_API_URL;
-
-      const response = await fetch(`${apiUrl}/api/auth/login`, {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
