@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL
+  import.meta.env.VITE_API_URL ||
+  "https://synnb-production.up.railway.app"
 ).replace(/\/$/, "");
 
 const TEST_TYPES = [
