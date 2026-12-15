@@ -6,9 +6,9 @@ WORKDIR /src
 
 COPY . .
 
-RUN dotnet restore
+RUN dotnet restore SynNB.Api.csproj
 
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish SynNB.Api.csproj -c Release -o /app/publish --no-restore
 
 # Çalıştırma aşaması
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
