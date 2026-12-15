@@ -24,7 +24,7 @@ function Participant() {
     setLoading(true)
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5128"
+      const apiUrl = import.meta.env.VITE_API_URL;
 
       const response = await fetch(`${apiUrl}/api/participants`, {
         method: "POST",

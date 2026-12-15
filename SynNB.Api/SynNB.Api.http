@@ -1,4 +1,4 @@
-@SynNB.Api_HostAddress = http://localhost:5128
+@SynNB.Api_HostAddress = VITE_API_URL=https://synnb-production.up.railway.app
 
 GET {{SynNB.Api_HostAddress}}/weatherforecast/
 Accept: application/json

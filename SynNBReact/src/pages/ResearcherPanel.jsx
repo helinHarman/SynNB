@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5128"
+  import.meta.env.VITE_API_URL
 ).replace(/\/$/, "");
 
 const TEST_TYPES = [
