@@ -62,6 +62,7 @@ builder.Services.AddDbContext<SynNBDbContext>(options =>
     options.UseNpgsql(normalizedConnectionString));
 
 builder.Services.AddControllers();
+builder.Services.AddHttpClient();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddOpenApi();
 

@@ -314,9 +314,10 @@ public async Task<IActionResult> ChangePassword(
             _db.PasswordResetTokens.Add(resetRecord);
             await _db.SaveChangesAsync();
 
-            // Frontend adresin farklıysa bu adresi güncelle.
-            var frontendUrl =
-    "https://synnb.vercel.app/reset-password";
+            // Railway'de Frontend__ResetPasswordUrl ile değiştirilebilir.
+            var frontendUrl = HttpContext.RequestServices
+                .GetRequiredService<IConfiguration>()["Frontend:ResetPasswordUrl"]
+                ?? "https://synnb.vercel.app/reset-password";
 
             var resetUrl =
                 $"{frontendUrl}?token={Uri.EscapeDataString(token)}";
@@ -340,8 +341,12 @@ public async Task<IActionResult> ChangePassword(
                     body
                 );
             }
-            catch
+            catch (Exception ex)
             {
+                HttpContext.RequestServices
+                    .GetRequiredService<ILogger<AuthController>>()
+                    .LogError(ex, "Şifre sıfırlama e-postası gönderilemedi.");
+
                 _db.PasswordResetTokens.Remove(resetRecord);
                 await _db.SaveChangesAsync();
 
