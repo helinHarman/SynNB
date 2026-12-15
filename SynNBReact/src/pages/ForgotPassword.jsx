@@ -1,9 +1,8 @@
+import { API_URL } from "../config";
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-const API_URL =
-    import.meta.env.VITE_API_URL;
 
 function ForgotPassword() {
   const [email, setEmail] = useState("");

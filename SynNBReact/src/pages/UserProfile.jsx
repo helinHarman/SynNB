@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -281,7 +282,7 @@ function UserProfile() {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/auth/change-password`,
+        `${API_URL}/api/auth/change-password`,
         {
           method: "PUT",
           headers: {
