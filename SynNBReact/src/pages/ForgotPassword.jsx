@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const API_URL =
-  import.meta.env.VITE_API_URL || "http://172.20.10.3:5128";
+  import.meta.env.VITE_API_URL || "http://YOUR_IP:5128";
 
 function ForgotPassword() {
   const [email, setEmail] = useState("");

@@ -316,7 +316,7 @@ public async Task<IActionResult> ChangePassword(
 
             // Frontend adresin farklıysa bu adresi güncelle.
             var frontendUrl =
-                "http://172.20.10.3:5173/reset-password";
+                "http://YOUR_IP:5173/reset-password";
 
             var resetUrl =
                 $"{frontendUrl}?token={Uri.EscapeDataString(token)}";
