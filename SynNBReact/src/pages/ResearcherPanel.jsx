@@ -1,10 +1,8 @@
+import { API_URL } from "../config";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL ||
-  "https://synnb-production.up.railway.app"
-).replace(/\/$/, "");
+const API_BASE_URL = API_URL;
 
 const TEST_TYPES = [
   "Standard",

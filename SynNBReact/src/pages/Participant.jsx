@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
@@ -24,7 +25,7 @@ function Participant() {
     setLoading(true)
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_URL;
 
       const response = await fetch(`${apiUrl}/api/participants`, {
         method: "POST",

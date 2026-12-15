@@ -1,6 +1,4 @@
-
-const API_URL = import.meta.env.VITE_API_URL;
-
+import { API_URL } from "../config";
 async function request(endpoint, data) {
   const response = await fetch(`${API_URL}${endpoint}`, {
     method: "POST",
