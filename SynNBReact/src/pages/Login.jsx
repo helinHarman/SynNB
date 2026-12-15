@@ -1,0 +1,153 @@
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+
+function Login() {
+  const navigate = useNavigate()
+  const destination =
+  location.state?.from?.pathname || "/profile";
+
+navigate(destination, { replace: true });
+
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
+
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    setError("")
+
+    const formData = new FormData(e.currentTarget)
+    const login = formData.get("login").trim()
+    const password = formData.get("password")
+
+    setLoading(true)
+
+    try {
+      const apiUrl =
+        import.meta.env.VITE_API_URL || "http://localhost:5128"
+
+      const response = await fetch(`${apiUrl}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          login,
+          password
+        })
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Login failed. Check your information."
+        )
+      }
+
+      const user = {
+        id: data.id,
+        username: data.username,
+        name: data.fullName,
+        email: data.email
+      }
+
+      localStorage.setItem("synnbUser", JSON.stringify(user))
+
+      navigate("/")
+    } catch (err) {
+      setError(
+        err.message || "Failed to connect to the server. Check if the API is running."
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="register-page">
+      <div className="register-card">
+        <div className="register-logo">S</div>
+
+        <span className="register-badge">SYNNB ACCOUNT</span>
+
+        <h1>Welcome Back</h1>
+
+        <p className="register-description">
+          Log in to your account to continue to SynNB.
+        </p>
+
+        <form onSubmit={handleLogin}>
+          <div className="form-group">
+            <label>Email or Username</label>
+            <input
+              type="text"
+              name="login"
+              placeholder="Email or username"
+              autoComplete="username"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              autoComplete="current-password"
+              required
+            />
+          </div>
+
+          <div className="login-options">
+            <label className="checkbox-row">
+              <input type="checkbox" />
+              <span>Remember me</span>
+            </label>
+
+            <button
+            type="button"
+            className="forgot-password"
+            onClick={() => navigate("/forgot-password")}
+          >
+            Forgot Password?
+          </button>
+          </div>
+
+          {error && (
+            <p role="alert" style={{ color: "red" }}>
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="register-button"
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Log In"}
+          </button>
+        </form>
+
+        <div className="register-login">
+          Don't have an account?
+          <button
+            type="button"
+            onClick={() => navigate("/register")}
+          >
+            Register
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="register-back"
+          onClick={() => navigate("/participant")}
+        >
+          ← Back
+        </button>
+      </div>
+    </div>
+  )
+}
+export default Login

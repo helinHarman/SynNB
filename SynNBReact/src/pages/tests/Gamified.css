@@ -1,0 +1,363 @@
+
+.gamified-scene {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  color: #eaf2ff;
+}
+
+.gamified-board {
+  display: grid;
+  grid-template-columns:
+    minmax(65px, 0.7fr)
+    55px
+    minmax(180px, 2.5fr)
+    55px
+    minmax(65px, 0.7fr);
+  align-items: stretch;
+  gap: 8px;
+  min-height: 310px;
+}
+
+.gamified-road {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  color: #a8c7e8;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.gamified-road .road-arrow {
+  font-size: 26px;
+  color: #6eb7ff;
+}
+
+.gamified-car-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 310px;
+  overflow: hidden;
+  border: 1px solid #30445e;
+  border-radius: 20px;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      #263b55 0%,
+      #17263a 55%,
+      #101b2d 100%
+    );
+
+  box-shadow: inset 0 0 30px #0003;
+}
+
+.gamified-car-stage::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px dashed #7791ad35;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.gamified-stage-label {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #a8c7e8;
+  z-index: 5;
+}
+
+/* Arabanın gövdesi */
+.gamified-car {
+  position: absolute;
+  z-index: 10;
+
+  width: clamp(52px, 6vw, 70px);
+  height: clamp(86px, 9vw, 108px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+  box-sizing: border-box;
+
+  border: 2px solid var(--car-light, #a8d9ff);
+  border-radius: 14px 14px 10px 10px;
+
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* Arabanın camı */
+.gamified-car .parking-window {
+  position: absolute;
+  z-index: 1;
+
+  top: 12%;
+  left: 15%;
+
+  width: 70%;
+  height: 23%;
+
+  border: 1px solid #ffffffa0;
+  border-radius: 9px 9px 5px 5px;
+
+  background: linear-gradient(
+    135deg,
+    #d9f1ff,
+    #537995
+  );
+}
+
+/* Harf gövdenin üstünde, camın önünde görünür */
+.gamified-car-letter {
+  position: relative;
+  z-index: 3;
+
+  display: block;
+
+  color: #ffffff;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 900;
+
+  text-shadow: 0 2px 5px #0009;
+
+  /* Araba yatay döndüğü için harfi dik tut */
+  transform: rotate(-90deg);
+
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Arka farlar */
+.gamified-car .parking-taillights {
+  position: absolute;
+  z-index: 2;
+
+  bottom: 7%;
+  left: 12%;
+
+  width: 76%;
+  height: 7px;
+
+  border-radius: 4px;
+  background: #ff4e55;
+
+  box-shadow: 0 0 8px #ff4e5570;
+}
+
+/* Giriş animasyonu */
+.gamified-car.parking-car-entering {
+  animation:
+    parking-car-enter
+    1.6s
+    cubic-bezier(0.22, 0.7, 0.25, 1)
+    both;
+}
+
+/* Çıkış animasyonu */
+.gamified-car.parking-car-exiting {
+  animation:
+    parking-car-exit
+    1.4s
+    ease-in
+    forwards;
+}
+
+@keyframes parking-car-enter {
+  from {
+    left: var(--start-x);
+    top: var(--start-y);
+    opacity: 0;
+  }
+
+  to {
+    left: var(--target-x);
+    top: var(--target-y);
+    opacity: 1;
+  }
+}
+
+@keyframes parking-car-exit {
+  0% {
+    left: var(--target-x);
+    top: var(--target-y);
+    opacity: 1;
+  }
+
+  70% {
+    left: calc(var(--target-x) + 45%);
+    top: var(--target-y);
+    opacity: 1;
+  }
+
+  100% {
+    left: var(--garage-x);
+    top: var(--target-y);
+    opacity: 0;
+  }
+}
+
+.gamified-scene .parking-caption {
+  margin-top: 18px;
+  text-align: center;
+  color: #a8c7e8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+@media (max-width: 650px) {
+  .gamified-board {
+    grid-template-columns:
+      45px
+      28px
+      minmax(130px, 1fr)
+      28px
+      45px;
+
+    gap: 4px;
+    min-height: 260px;
+  }
+
+  .gamified-car-stage {
+    min-height: 260px;
+  }
+
+  .gamified-road {
+    font-size: 8px;
+  }
+
+  .gamified-road .road-arrow {
+    font-size: 18px;
+  }
+
+  .gamified-board .garage-sign,
+  .gamified-board .garage-label {
+    font-size: 8px;
+  }
+}
+/* =========================================
+   GAMIFIED — COMPACT TEST LAYOUT
+   ========================================= */
+
+.gamified-scene {
+  max-width: 1000px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+}
+
+.gamified-board {
+  min-height: 0;
+  height: clamp(240px, 42vh, 330px);
+  grid-template-columns:
+    minmax(55px, 0.65fr)
+    40px
+    minmax(180px, 2.5fr)
+    40px
+    minmax(55px, 0.65fr);
+  gap: 6px;
+}
+
+.gamified-road {
+  gap: 9px;
+  font-size: 9px;
+}
+
+.gamified-road .road-arrow {
+  font-size: 21px;
+}
+
+/* Araba sahnesi */
+.gamified-car-stage {
+  min-height: 0;
+  height: 100%;
+  border-radius: 16px;
+}
+
+.gamified-car-stage::before {
+  inset: 9px;
+}
+
+.gamified-stage-label {
+  top: 12px;
+  font-size: 10px;
+}
+
+/* Araba */
+.gamified-car {
+  width: clamp(44px, 5vw, 60px);
+  height: clamp(72px, 7vw, 90px);
+}
+
+.gamified-car-letter {
+  font-size: 24px;
+}
+
+.gamified-scene .parking-caption {
+  margin-top: 10px;
+  font-size: 11px;
+}
+
+/* Düşük ekran yüksekliği */
+@media (max-height: 800px) {
+  .gamified-scene {
+    padding: 5px 10px;
+  }
+
+  .gamified-board {
+    height: 260px;
+  }
+
+  .gamified-car-stage {
+    min-height: 0;
+  }
+
+  .gamified-stage-label {
+    top: 9px;
+    font-size: 9px;
+  }
+
+  .gamified-scene .parking-caption {
+    margin-top: 7px;
+  }
+}
+
+/* Dar ekranlar */
+@media (max-width: 650px) {
+  .gamified-board {
+    height: 260px;
+    min-height: 0;
+    grid-template-columns:
+      40px
+      25px
+      minmax(110px, 1fr)
+      25px
+      40px;
+    gap: 4px;
+  }
+
+  .gamified-car-stage {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .gamified-car {
+    width: 44px;
+    height: 72px;
+  }
+
+  .gamified-car-letter {
+    font-size: 21px;
+  }
+}

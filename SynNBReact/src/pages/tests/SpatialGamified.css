@@ -1,0 +1,513 @@
+
+/* =========================================
+   SPATIAL GAMIFIED — REALISTIC PARKING LOT
+   ========================================= */
+
+.spatial-game-scene {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #f8fafc;
+  font-family: Inter, system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+.spatial-game-heading {
+  margin-bottom: 22px;
+  text-align: center;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 850;
+  letter-spacing: 3px;
+  color: #211a2e;
+  text-shadow: 0 2px 8px #0008;
+}
+
+/* Main parking lot */
+.parking-board {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    minmax(74px, 0.75fr)
+    minmax(36px, 0.38fr)
+    minmax(260px, 3fr)
+    minmax(36px, 0.38fr)
+    minmax(74px, 0.75fr);
+  align-items: stretch;
+  min-height: 390px;
+  overflow: hidden;
+  border: 7px solid #343b43;
+  border-radius: 18px;
+  background: #4b535b;
+  box-shadow:
+    0 18px 38px #0005,
+    inset 0 0 0 2px #ffffff12;
+}
+
+/* Asphalt texture */
+.parking-board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(#d4d8dc 0.7px, transparent 0.8px),
+    radial-gradient(#171c21 0.8px, transparent 1px);
+  background-size: 17px 19px, 23px 21px;
+  background-position: 0 0, 8px 7px;
+}
+
+/* =========================================
+   GARAGES
+   ========================================= */
+
+.parking-garage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 12px 6px;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      #737b82 0,
+      #737b82 9px,
+      #697179 9px,
+      #697179 18px
+    );
+  border-inline: 2px solid #aeb5bb;
+}
+
+.garage-sign {
+  padding: 6px 9px;
+  border: 1px solid #aeb8c2;
+  border-radius: 5px;
+  background: #202831;
+  color: #f8fafc;
+  font-size: clamp(9px, 1vw, 13px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  box-shadow: 0 3px 5px #0004;
+}
+
+.garage-door {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 85%;
+  min-height: 82px;
+  border: 4px solid #cbd1d6;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #3b434b 0,
+      #3b434b 7px,
+      #69737c 8px,
+      #69737c 10px
+    );
+  box-shadow:
+    inset 0 0 12px #0008,
+    0 5px 10px #0004;
+}
+
+.garage-door span {
+  color: #f8fafc;
+  font-size: 27px;
+  text-shadow: 0 2px 4px #000;
+}
+
+.garage-label {
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: #f4c542;
+  color: #252a30;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+/* =========================================
+   ROAD LANES
+   ========================================= */
+
+.parking-road {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  overflow: hidden;
+  background: #343b42;
+  border-inline: 1px solid #899199;
+  color: #f8fafc;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.parking-road::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    to bottom,
+    #f6d76b 0,
+    #f6d76b 15px,
+    transparent 15px,
+    transparent 27px
+  );
+}
+
+.parking-road span {
+  position: relative;
+  z-index: 2;
+  padding: 4px 2px;
+  text-align: center;
+  background: #343b42;
+}
+
+.road-arrow {
+  font-size: 24px;
+  color: #f6d76b;
+}
+
+/* =========================================
+   PARKING GRID
+   ========================================= */
+
+.parking-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(88px, 1fr));
+  gap: 0;
+  min-width: 0;
+  min-height: 390px;
+  padding: 12px;
+  overflow: hidden;
+  background: #343b42;
+  border-inline: 3px solid #f5f5f5;
+  box-sizing: border-box;
+}
+
+/* Parking spaces */
+.parking-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  background: #555e66;
+  border: 0;
+  border-right: 3px solid #f1f3f5;
+  border-bottom: 3px solid #f1f3f5;
+  transition:
+    background 220ms ease,
+    box-shadow 220ms ease;
+  box-sizing: border-box;
+}
+
+/* Separate the parking spaces with white bay markings */
+.parking-cell:nth-child(3n) {
+  border-right: 0;
+}
+
+.parking-cell:nth-child(n + 7) {
+  border-bottom: 0;
+}
+
+/* Slight asphalt variation */
+.parking-cell:nth-child(odd) {
+  background: #505961;
+}
+
+.parking-cell:nth-child(even) {
+  background: #59626a;
+}
+
+/* Active target space */
+.parking-cell.parking-active {
+  background: #6c7981;
+  box-shadow: inset 0 0 0 3px #f6d76b;
+}
+
+/* Space numbers */
+.parking-number {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  color: #f8fafc;
+  opacity: 0.8;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* =========================================
+   CAR — TOP-DOWN VIEW
+   ========================================= */
+
+.parking-car {
+  position: absolute;
+  z-index: 10;
+  left: var(--target-x);
+  top: var(--target-y);
+  width: clamp(44px, 5vw, 62px);
+  height: clamp(72px, 7vw, 90px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #a8d9ff;
+  border-radius: 14px 14px 10px 10px;
+  background: linear-gradient(
+    90deg,
+    #0757a6 0%,
+    #1687e8 22%,
+    #319cf5 50%,
+    #1172c8 78%,
+    #064b94 100%
+  );
+  box-shadow:
+    0 8px 12px #0008,
+    inset 0 2px 3px #ffffff65,
+    inset 0 -4px 5px #003a7a80;
+  transform: translate(-50%, -50%) rotate(90deg);
+  box-sizing: border-box;
+}
+
+/* Front windshield */
+.parking-window {
+  position: absolute;
+  top: 17%;
+  left: 17%;
+  width: 66%;
+  height: 24%;
+  border: 1px solid #a9d5ef;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(
+    135deg,
+    #152f43,
+    #47758e 55%,
+    #193c54
+  );
+  box-shadow: inset 0 1px 2px #ffffff70;
+}
+
+/* Rear lights */
+.parking-taillights {
+  position: absolute;
+  bottom: 5px;
+  left: 10%;
+  width: 80%;
+  height: 5px;
+  border-radius: 3px;
+  background: #ff514f;
+  box-shadow: 0 0 5px #ff333388;
+}
+
+/* Character/position marker */
+.parking-letter {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 41px;
+  font-weight: 900;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* Wheels */
+.parking-car::before,
+.parking-car::after {
+  content: "";
+  position: absolute;
+  top: 23%;
+  width: 5px;
+  height: 20%;
+  border-radius: 3px;
+  background: #15191d;
+  box-shadow: 0 34px 0 #15191d;
+}
+
+.parking-car::before {
+  left: -4px;
+}
+
+.parking-car::after {
+  right: -4px;
+}
+
+/* Entering from the left */
+.parking-car-entering {
+  animation: parking-car-enter 1.6s cubic-bezier(0.22, 0.7, 0.25, 1) both;
+}
+
+@keyframes parking-car-enter {
+  from {
+    left: var(--start-x);
+    top: var(--start-y);
+    opacity: 0;
+  }
+
+  to {
+    left: var(--target-x);
+    top: var(--target-y);
+    opacity: 1;
+  }
+}
+
+/* Leaving to the right */
+.parking-car-exiting {
+  animation: parking-car-exit 1.4s ease-in forwards;
+}
+
+@keyframes parking-car-exit {
+  0% {
+    left: var(--target-x);
+    top: var(--target-y);
+    opacity: 1;
+  }
+
+  70% {
+    left: calc(var(--target-x) + 45%);
+    top: var(--target-y);
+    opacity: 1;
+  }
+
+  100% {
+    left: var(--garage-x);
+    top: var(--target-y);
+    opacity: 0;
+  }
+}
+
+/* Caption */
+.parking-caption {
+  margin: 18px 0 0;
+  text-align: center;
+  color: #aebbc8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 760px) {
+  .spatial-game-scene {
+    padding: 10px;
+  }
+
+  .parking-board {
+    grid-template-columns:
+      52px
+      25px
+      minmax(0, 1fr)
+      25px
+      52px;
+    min-height: 300px;
+    border-width: 4px;
+  }
+
+  .parking-grid {
+    min-height: 300px;
+    grid-template-rows: repeat(3, minmax(72px, 1fr));
+    padding: 7px;
+  }
+
+  .parking-cell {
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+  }
+
+  .garage-door {
+    min-height: 55px;
+  }
+
+  .garage-sign {
+    padding: 4px;
+    font-size: 8px;
+  }
+
+  .garage-label {
+    padding: 4px;
+    font-size: 8px;
+  }
+
+  .parking-road {
+    font-size: 7px;
+  }
+
+  .road-arrow {
+    font-size: 17px;
+  }
+
+  .parking-number {
+    top: 4px;
+    left: 4px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parking-car-entering,
+  .parking-car-exiting {
+    animation-duration: 0.01ms;
+  }
+}
+
+
+/* Spatial Gamified Tutorial - Daha küçük araba */
+.tutorial-stimulus .spatial-game-scene .parking-car {
+  width: 34px;
+  height: 56px;
+  border-width: 1.5px;
+  border-radius: 9px 9px 7px 7px;
+}
+
+.tutorial-stimulus .spatial-game-scene .parking-window {
+  border-radius: 5px 5px 3px 3px;
+}
+
+.tutorial-stimulus .spatial-game-scene .parking-taillights {
+  bottom: 3px;
+  height: 3px;
+}
+
+.tutorial-stimulus .spatial-game-scene .parking-car::before,
+.tutorial-stimulus .spatial-game-scene .parking-car::after {
+  width: 4px;
+  height: 15%;
+  box-shadow: 0 20px 0 #15191d;
+}
+
+.tutorial-stimulus .spatial-game-scene .parking-car::before {
+  left: -3px;
+}
+
+.tutorial-stimulus .spatial-game-scene .parking-car::after {
+  right: -3px;
+}
+
+@media (max-width: 760px) {
+  .tutorial-stimulus .spatial-game-scene .parking-car {
+    width: 29px;
+    height: 48px;
+  }
+}
+

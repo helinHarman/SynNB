@@ -1,0 +1,778 @@
+
+.tutorial-page {
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #182235;
+  font-family: inherit;
+}
+
+.tutorial-navbar {
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #e8edf4;
+}
+
+.tutorial-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.tutorial-brand-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #6254d9;
+  border-radius: 11px;
+}
+
+.tutorial-mode {
+  color: #65718a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.tutorial-level {
+  padding: 9px 15px;
+  color: #6254d9;
+  background: #efedff;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+.tutorial-main {
+  width: min(760px, 92%);
+  margin: 0 auto;
+  padding: 48px 0 70px;
+}
+
+.tutorial-heading {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.tutorial-eyebrow,
+.tutorial-section-label {
+  color: #6254d9;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.tutorial-heading h1 {
+  margin: 12px 0;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 800;
+}
+
+.tutorial-heading p,
+.tutorial-description {
+  color: #718096;
+  line-height: 1.7;
+}
+
+.tutorial-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.tutorial-progress-step {
+  padding: 12px 8px;
+  text-align: center;
+  color: #8792a5;
+  background: #e9edf4;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tutorial-progress-step.active {
+  color: #6254d9;
+  background: #e9e6ff;
+}
+
+.tutorial-progress-step.done {
+  color: #16845a;
+  background: #e2f5ec;
+}
+
+.tutorial-card {
+  padding: 34px;
+  background: #fff;
+  border: 1px solid #e8edf4;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(30, 45, 75, 0.06);
+}
+
+.tutorial-card h2 {
+  margin: 12px 0;
+  color: #182235;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.tutorial-rule {
+  display: flex;
+  gap: 16px;
+  padding: 19px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.tutorial-rule-number {
+  flex: 0 0 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: #6254d9;
+  background: #efedff;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.tutorial-rule strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 15px;
+}
+
+.tutorial-rule p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tutorial-example {
+  margin-top: 24px;
+  padding: 20px;
+  background: #f7f8fc;
+  border: 1px solid #edf0f5;
+  border-radius: 13px;
+}
+
+.tutorial-example > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tutorial-example > div:first-child span {
+  color: #8b95a8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.tutorial-example-letters {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 18px 0;
+}
+
+.tutorial-example-letters span {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  color: #344054;
+  background: #fff;
+  border: 1px solid #e1e6ef;
+  border-radius: 10px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.tutorial-example-letters span.highlight {
+  color: #6254d9;
+  border: 2px solid #6254d9;
+  background: #efedff;
+}
+
+.tutorial-example p {
+  margin: 0;
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.tutorial-primary-button {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 25px;
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  background: #6254d9;
+  border: none;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.tutorial-primary-button:hover {
+  background: #5042c5;
+  transform: translateY(-1px);
+}
+
+.tutorial-stimulus {
+  margin: 24px 0;
+  padding: 24px 15px;
+  background: #f7f8fc;
+  border: 1px solid #edf0f5;
+  border-radius: 13px;
+}
+
+.tutorial-stimulus-counter {
+  margin-bottom: 15px;
+  color: #8b95a8;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.tutorial-stimulus .standard-stimulus {
+  padding: 0;
+}
+
+.tutorial-stimulus .standard-stimulus-label,
+.tutorial-stimulus .standard-stimulus-hint {
+  display: none;
+}
+
+.tutorial-preview-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tutorial-preview-dots span {
+  width: 9px;
+  height: 9px;
+  background: #dce1eb;
+  border-radius: 50%;
+}
+
+.tutorial-preview-dots span.active {
+  background: #6254d9;
+}
+
+.tutorial-question-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tutorial-question-header h2 {
+  margin-bottom: 5px;
+}
+
+.tutorial-question-header span {
+  color: #6254d9;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tutorial-comparison {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px;
+  background: #f7f8fc;
+  border: 1px solid #edf0f5;
+  border-radius: 11px;
+}
+
+.tutorial-comparison span {
+  color: #667085;
+  font-size: 13px;
+}
+
+.tutorial-comparison strong {
+  color: #6254d9;
+  font-size: 23px;
+}
+
+.tutorial-answer-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.tutorial-answer-button {
+  min-height: 54px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+
+.tutorial-answer-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(0.97);
+}
+
+.tutorial-answer-button.match {
+  color: #16845a;
+  background: #e5f6ed;
+  border-color: #c8ebd8;
+}
+
+.tutorial-answer-button.no-match {
+  color: #c04444;
+  background: #fff0ef;
+  border-color: #f5d4d1;
+}
+
+.tutorial-feedback {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 11px;
+}
+
+.tutorial-feedback.correct {
+  background: #e9f7ef;
+  border: 1px solid #ccebd8;
+}
+
+.tutorial-feedback.incorrect {
+  background: #fff1f0;
+  border: 1px solid #f4d4d1;
+}
+
+.tutorial-feedback strong {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 16px;
+}
+
+.tutorial-feedback.correct strong {
+  color: #16845a;
+}
+
+.tutorial-feedback.incorrect strong {
+  color: #c04444;
+}
+
+.tutorial-feedback p {
+  margin: 0;
+  color: #586579;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.tutorial-feedback .tutorial-primary-button {
+  margin-top: 17px;
+}
+
+.tutorial-complete {
+  text-align: center;
+}
+
+.tutorial-complete-icon {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  color: #16845a;
+  background: #e4f6ec;
+  border-radius: 50%;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.tutorial-complete > p {
+  color: #718096;
+  line-height: 1.7;
+}
+
+.tutorial-final-reminder {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 22px;
+  padding: 18px;
+  text-align: left;
+  background: #f7f8fc;
+  border: 1px solid #edf0f5;
+  border-radius: 11px;
+}
+
+.tutorial-final-reminder strong {
+  color: #6254d9;
+  font-size: 13px;
+}
+
+.tutorial-final-reminder span {
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .tutorial-navbar {
+    height: 65px;
+    padding: 0 5%;
+  }
+
+  .tutorial-brand {
+    font-size: 18px;
+  }
+
+  .tutorial-mode {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+  }
+
+  .tutorial-level {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .tutorial-main {
+    padding-top: 30px;
+  }
+
+  .tutorial-card {
+    padding: 23px 18px;
+  }
+
+  .tutorial-card h2 {
+    font-size: 20px;
+  }
+
+  .tutorial-question-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tutorial-answer-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Standard N-Back - Öğretici uyaran görünümü */
+
+.tutorial-stimulus {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24px 20px;
+  overflow: hidden;
+}
+
+.tutorial-stimulus .standard-stimulus {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.tutorial-stimulus .standard-stimulus-label,
+.tutorial-stimulus .standard-stimulus-hint {
+  display: none !important;
+}
+
+.tutorial-stimulus .standard-letter-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 100% !important;
+  max-width: 175px !important;
+  height: 190px !important;
+  min-height: 190px !important;
+
+  margin: 0 auto;
+  box-sizing: border-box;
+
+  border-radius: 20px;
+}
+
+.tutorial-stimulus .standard-letter {
+  display: block;
+  font-size: clamp(72px, 10vw, 70px) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+}
+
+.tutorial-stimulus-counter {
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: normal;
+}
+
+.tutorial-navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tutorial-skip-button {
+  padding: 10px 15px;
+  color: #6254d9;
+  background: #fff;
+  border: 1px solid #6254d9;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.tutorial-skip-button:hover {
+  color: #fff;
+  background: #6254d9;
+}
+
+@media (max-width: 600px) {
+  .tutorial-navbar-right {
+    gap: 7px;
+  }
+
+  .tutorial-skip-button {
+    padding: 8px;
+    font-size: 11px;
+  }
+}
+
+/* Kompakt öğretici ekranı */
+.tutorial-page {
+  min-height: 100vh;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.tutorial-navbar {
+  height: 62px;
+  min-height: 62px;
+  padding: 0 5%;
+}
+
+.tutorial-main {
+  width: min(760px, 94%);
+  padding: 20px 0 24px;
+}
+
+.tutorial-heading {
+  margin-bottom: 15px;
+}
+
+.tutorial-heading h1 {
+  margin: 6px 0;
+  font-size: 27px;
+}
+
+.tutorial-heading p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.tutorial-progress {
+  margin-bottom: 14px;
+  gap: 8px;
+}
+
+.tutorial-progress-step {
+  padding: 9px;
+  font-size: 12px;
+}
+
+.tutorial-card {
+  padding: 22px 26px;
+  border-radius: 14px;
+}
+
+.tutorial-card h2 {
+  margin: 8px 0;
+  font-size: 20px;
+}
+
+.tutorial-rule {
+  padding: 12px 0;
+  gap: 12px;
+}
+
+.tutorial-rule-number {
+  flex-basis: 32px;
+  height: 32px;
+}
+
+.tutorial-example {
+  margin-top: 15px;
+  padding: 14px;
+}
+
+.tutorial-example-letters {
+  margin: 12px 0;
+}
+
+.tutorial-example-letters span {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+}
+
+.tutorial-primary-button {
+  min-height: 44px;
+  margin-top: 15px;
+  padding: 10px 16px;
+}
+
+.tutorial-stimulus {
+  margin: 14px 0;
+  padding: 14px;
+}
+
+.tutorial-stimulus .standard-letter-card {
+  height: 145px !important;
+  min-height: 145px !important;
+}
+
+.tutorial-stimulus .standard-letter {
+  font-size: 85px !important;
+}
+
+.tutorial-comparison {
+  padding: 10px 15px;
+}
+
+.tutorial-answer-buttons {
+  margin-top: 14px;
+}
+
+.tutorial-answer-button {
+  min-height: 46px;
+}
+
+.tutorial-feedback {
+  margin-top: 14px;
+  padding: 13px;
+}
+
+.tutorial-final-reminder {
+  margin-top: 14px;
+  padding: 13px;
+}
+
+@media (max-height: 800px) {
+  .tutorial-main {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .tutorial-heading {
+    margin-bottom: 10px;
+  }
+
+  .tutorial-heading h1 {
+    font-size: 23px;
+  }
+
+  .tutorial-card {
+    padding: 17px 22px;
+  }
+
+  .tutorial-rule {
+    padding: 9px 0;
+  }
+
+  .tutorial-stimulus .standard-letter-card {
+    height: 125px !important;
+    min-height: 125px !important;
+  }
+
+  .tutorial-stimulus .standard-letter {
+    font-size: 72px !important;
+  }
+}
+
+/* Spatial Tutorial Grid Fix */
+
+
+/* Spatial Tutorial Layout Fix */
+
+.tutorial-stimulus {
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  overflow: visible !important;
+  box-sizing: border-box;
+}
+
+.tutorial-stimulus .spatial-stimulus {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 8px;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.tutorial-stimulus .spatial-letter-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+
+  width: min(100%, 340px) !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+
+  margin: 8px auto;
+  padding: 8px;
+  gap: 7px;
+  box-sizing: border-box;
+}
+
+.tutorial-stimulus .spatial-letter-grid .spatial-letter-cell {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.tutorial-stimulus .spatial-stimulus-label,
+.tutorial-stimulus .spatial-stimulus-hint {
+  display: none !important;
+}
+
+@media (max-height: 750px) {
+  .tutorial-stimulus .spatial-letter-grid {
+    width: min(100%, 280px) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .tutorial-stimulus .spatial-letter-grid {
+    width: min(100%, 300px) !important;
+  }
+}
