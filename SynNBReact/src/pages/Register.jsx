@@ -47,7 +47,7 @@ function Register() {
 
     try {
       const apiUrl =
-        import.meta.env.VITE_API_URL || "http://localhost:5128";
+        import.meta.env.VITE_API_URL || import.meta.env.VITE_API_URL;;
 
       const response = await fetch(`${apiUrl}/api/auth/register`, {
         method: "POST",
