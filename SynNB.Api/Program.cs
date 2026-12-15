@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -9,16 +10,36 @@ var port = Environment.GetEnvironmentVariable("PORT") ?? "5128";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 // CORS ayarları
+// Cors:AllowedOrigins        -> tam eşleşen adresler (ör. http://localhost:5173)
+// Cors:AllowedOriginPatterns -> '*' joker karakterli adresler
+//                               (ör. Vercel önizleme adresleri her deploy'da değişir)
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? Array.Empty<string>();
+
+var allowedOriginPatterns = (builder.Configuration
+    .GetSection("Cors:AllowedOriginPatterns")
+    .Get<string[]>() ?? Array.Empty<string>())
+    .Where(p => !string.IsNullOrWhiteSpace(p))
+    .Select(p => new Regex(
+        "^" + Regex.Escape(p.Trim().TrimEnd('/')).Replace("\\*", "[a-z0-9-]*") + "$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+    .ToArray();
+
+var exactOrigins = new HashSet<string>(
+    allowedOrigins
+        .Where(o => !string.IsNullOrWhiteSpace(o))
+        .Select(o => o.Trim().TrimEnd('/')),
+    StringComparer.OrdinalIgnoreCase);
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("SynNBFrontend", policy =>
     {
         policy
-            .WithOrigins(allowedOrigins)
+            .SetIsOriginAllowed(origin =>
+                exactOrigins.Contains(origin) ||
+                allowedOriginPatterns.Any(r => r.IsMatch(origin)))
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
