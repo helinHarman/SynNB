@@ -1,7 +1,11 @@
 using System.Text.RegularExpressions;
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Npgsql;
+using SynNB.Api.Services.Analysis;
+using SynNB.Api.Services.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,7 +45,9 @@ builder.Services.AddCors(options =>
                 exactOrigins.Contains(origin) ||
                 allowedOriginPatterns.Any(r => r.IsMatch(origin)))
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            // Dışa aktarılan dosyanın adını frontend'in okuyabilmesi için.
+            .WithExposedHeaders("Content-Disposition");
     });
 });
 
@@ -64,6 +70,43 @@ builder.Services.AddDbContext<SynNBDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<ResearchDataLoader>();
+builder.Services.AddScoped<ResearchAnalysisService>();
+
+// Kimlik doğrulama: giriş sonrası verilen JWT ile araştırmacı endpoint'leri korunur.
+// Giriş yapmış her hesap panele erişebilir; anonim istekler 401 alır.
+// Auth:JwtSecret          -> en az 32 karakterlik gizli anahtar (Railway: Auth__JwtSecret)
+using var startupLoggerFactory = LoggerFactory.Create(logging => logging.AddConsole());
+var signingKey = AuthTokenService.CreateSigningKey(
+    builder.Configuration,
+    startupLoggerFactory.CreateLogger("SynNB.Auth"));
+
+builder.Services.AddSingleton(signingKey);
+builder.Services.AddSingleton<AuthTokenService>();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = AuthTokenService.Issuer,
+            ValidateAudience = true,
+            ValidAudience = AuthTokenService.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = signingKey,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(AuthTokenService.ResearcherPolicy, policy =>
+        policy.RequireAuthenticatedUser());
+});
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -75,6 +118,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("SynNBFrontend");
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

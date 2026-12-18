@@ -199,9 +199,17 @@ function UserProfile() {
 
       setUser(updatedUser);
 
+      let previousUser = {};
+      try {
+        previousUser = JSON.parse(localStorage.getItem("synnbUser")) || {};
+      } catch {
+        previousUser = {};
+      }
+
       localStorage.setItem(
         "synnbUser",
         JSON.stringify({
+          ...previousUser,
           id: updatedUser.id,
           fullName: updatedUser.name,
           name: updatedUser.name,

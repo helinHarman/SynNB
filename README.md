@@ -429,6 +429,15 @@ After changing `.env`, restart the Vite development server so the new configurat
 
 Do not commit sensitive credentials, database passwords, or private API keys to a public repository.
 
+### Researcher Panel access (backend)
+
+The Researcher Panel API (`/api/researcher/*`) is open to every signed-in SynNB account; anonymous requests are rejected. After login the API returns a token (valid for 8 hours) and the panel sends it with every request. Configure this backend setting (on Railway use the double-underscore name as an environment variable):
+
+| Setting | Railway variable | Value |
+|---|---|---|
+| `Auth:JwtSecret` | `Auth__JwtSecret` | A random secret of at least 32 characters. If it is missing, the API uses a temporary key and researchers must log in again after every restart. |
+
+
 ---
 
 # 10. Database Configuration
@@ -472,6 +481,30 @@ Run migration commands from the backend project directory, and ensure the correc
 ---
 
 # 11. Testing and Data Collection
+
+## Researcher Panel and statistical analyses
+
+The Researcher Panel (`/researcher`) reads completed sessions from the database and shows:
+
+- Overview: participants, completed tests, trials, overall accuracy, mean reaction time and mean test duration, with charts by test type and N-Back level.
+- Participant Results: filterable session table (test type, level, participant, date) with trial-level details.
+- Statistical Analysis: descriptive statistics, Wilcoxon signed-rank tests, paired samples t-tests (Cohen's dz), Friedman tests (Kendall's W), one-way repeated measures ANOVA (partial η²) and Bonferroni correction, for accuracy or reaction time.
+- Assumptions & Test Choice: warnings about the data (small N, ceiling effects, skewed reaction times), Shapiro-Wilk normality per condition and on paired differences, Mauchly's sphericity test with the Greenhouse-Geisser correction, and the recommended test for each comparison (paired t-test or Wilcoxon; repeated measures ANOVA, its Greenhouse-Geisser correction or Friedman) with the reasons.
+- Outliers: univariate flags per condition (z-score |z| > 3.29, iterative Grubbs test at α = .05, box plot 1.5 × IQR) and multivariate flags with the Mahalanobis distance against χ² (p < .001). Flagged values are never removed from the analyses automatically.
+- Export: filtered sessions CSV, analysis tables CSV (including assumption checks, outliers and Mahalanobis distances), analysis JSON and a printable HTML report.
+
+All calculations run in the API (`SynNB.Api/Services/Statistics` and `Services/Analysis`). Analysis rules:
+
+- Accuracy, correct and error counts are recalculated from `TrialResults`; duplicate trial records with the same trial number are counted once.
+- Test type names are normalised to `Standard`, `Spatial`, `Gamified`, `Spatial Gamified`.
+- When a participant has more than one completed session in the same condition, the panel uses the first completed session by default (last session or the mean can be selected).
+- Paired tests only use participants who completed every compared condition; every table shows its own N.
+
+`SynNB.Tests` checks the statistics against SciPy reference values (`scipy_reference_cases.json`, produced by `generate_reference_cases.py`) and the assumption and outlier methods against SciPy and pingouin (`assumption_reference_cases.json`, produced by `generate_assumption_cases.py`). Run them with:
+
+```powershell
+dotnet test SynNB.Tests
+```
 
 SynNB is designed to collect cognitive test performance data.
 
@@ -652,4 +685,4 @@ Make sure the backend is running and the frontend API URL is configured correctl
 ---
 
 **SynNB – N-Back Cognitive Test Platform**  
-*Developed for cognitive testing, performance measurement, and research purposes.*
+*Developed for cognitive testing, performance measurement, and research purposes.*

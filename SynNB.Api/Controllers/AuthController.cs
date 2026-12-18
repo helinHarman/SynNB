@@ -8,17 +8,20 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
 using System.Net;
+using SynNB.Api.Services.Auth;
 
 [ApiController]
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
     private readonly SynNBDbContext _db;
+    private readonly AuthTokenService _tokens;
     private readonly PasswordHasher<User> _passwordHasher = new();
 
-    public AuthController(SynNBDbContext db)
+    public AuthController(SynNBDbContext db, AuthTokenService tokens)
     {
         _db = db;
+        _tokens = tokens;
     }
 
     public record RegisterRequest(
@@ -254,13 +257,18 @@ public async Task<IActionResult> ChangePassword(
             });
         }
 
+        var (token, expiresAtUtc) = _tokens.CreateToken(user);
+
         return Ok(new
         {
             success = true,
             user.Id,
             user.FullName,
             user.Username,
-            user.Email
+            user.Email,
+            isResearcher = true,
+            token,
+            tokenExpiresAtUtc = expiresAtUtc
         });
     }
 

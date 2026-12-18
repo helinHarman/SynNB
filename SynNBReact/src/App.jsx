@@ -22,44 +22,27 @@ import TestResult from "./pages/TestResult.jsx";
 import ResearcherPanel from "./pages/ResearcherPanel.jsx";
 import UserProfile from "./pages/UserProfile.jsx";
 import Home from "./pages/Home.jsx";
+import {
+  clearStoredUser,
+  getStoredUser,
+  hasValidToken,
+} from "./utils/auth.js";
 
-// Araştırmacı paneli için giriş kontrolü
+// Araştırmacı paneli için giriş kontrolü: giriş yapmış her hesap erişebilir.
+// Yetkinin asıl kontrolü API'dedir; bu yalnızca kullanıcıyı doğru sayfaya yönlendirir.
 function ResearcherRoute() {
   const location = useLocation();
-  const savedUser = localStorage.getItem("synnbUser");
+  const user = getStoredUser();
 
-  if (!savedUser) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location }}
-      />
-    );
-  }
-
-  try {
-    const user = JSON.parse(savedUser);
-
-    if (!user || !user.id) {
-      localStorage.removeItem("synnbUser");
-
-      return (
-        <Navigate
-          to="/login"
-          replace
-          state={{ from: location }}
-        />
-      );
-    }
-  } catch {
-    localStorage.removeItem("synnbUser");
+  if (!user || !user.id || !hasValidToken(user)) {
+    // Eski (belirteçsiz) veya süresi dolmuş oturum: yeniden giriş gerekir.
+    clearStoredUser();
 
     return (
       <Navigate
         to="/login"
         replace
-        state={{ from: location }}
+        state={{ from: location, reason: "researcher-login" }}
       />
     );
   }

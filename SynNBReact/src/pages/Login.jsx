@@ -52,12 +52,15 @@ function Login() {
         id: data.id,
         username: data.username,
         name: data.fullName,
-        email: data.email
+        email: data.email,
+        isResearcher: data.isResearcher === true,
+        token: data.token,
+        tokenExpiresAtUtc: data.tokenExpiresAtUtc
       }
 
       localStorage.setItem("synnbUser", JSON.stringify(user))
 
-      navigate("/")
+      navigate(location.state?.from ? destination : "/", { replace: true })
     } catch (err) {
       setError(
         err.message || "Failed to connect to the server. Check if the API is running."
@@ -75,6 +78,12 @@ function Login() {
         <span className="register-badge">SYNNB ACCOUNT</span>
 
         <h1>Welcome Back</h1>
+
+        {location.state?.reason === "researcher-login" && (
+          <p className="register-description">
+            Please log in to open the Researcher Panel.
+          </p>
+        )}
 
         <p className="register-description">
           Log in to your account to continue to SynNB.
@@ -154,4 +163,4 @@ function Login() {
     </div>
   )
 }
-export default Login
+export default Login

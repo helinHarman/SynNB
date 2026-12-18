@@ -162,7 +162,20 @@ public class TestSessionsController : ControllerBase
         }
 
         var completedAt = DateTime.UtcNow;
-        var durationMs = (long)(completedAt - session.StartedAtUtc).TotalMilliseconds;
+
+        // Oturum, seviye seçiminde (öğretici ve örnek denemelerden önce) açılır.
+        // Bu yüzden sunucu saatiyle ölçülen süre öğretici ekranını da içerir.
+        // Test süresi olarak frontend'in ölçtüğü süre (ilk puanlanan denemeden
+        // son cevaba kadar) kullanılır. Değer yoksa veya sunucunun ölçtüğü toplam
+        // süreden uzunsa (hatalı/değiştirilmiş istek) sunucu süresine dönülür.
+        var serverElapsedMs = (long)(completedAt - session.StartedAtUtc).TotalMilliseconds;
+        const long clockToleranceMs = 5_000;
+
+        var durationMs =
+            request.TotalDurationMs > 0 &&
+            request.TotalDurationMs <= serverElapsedMs + clockToleranceMs
+                ? request.TotalDurationMs
+                : serverElapsedMs;
 
         session.TotalTrials = totalTrials;
         session.CorrectCount = correctCount;
@@ -260,213 +273,6 @@ public class TestSessionsController : ControllerBase
         {
             history = sessions,
             summary
-        });
-    }
-
-    // Araştırmacı paneli için anonimleştirilmiş test sonuçları.
-    [HttpGet("researcher")]
-    public async Task<IActionResult> GetResearcherResults(
-        [FromQuery] string? testType = null,
-        [FromQuery] int? nBackLevel = null,
-        [FromQuery] DateTime? from = null,
-        [FromQuery] DateTime? to = null)
-    {
-        if (nBackLevel.HasValue &&
-            (nBackLevel.Value < 1 || nBackLevel.Value > 3))
-        {
-            return BadRequest(new
-            {
-                message = "N-Back seviyesi 1 ile 3 arasında olmalı."
-            });
-        }
-
-        if (from.HasValue && to.HasValue &&
-            from.Value.Date > to.Value.Date)
-        {
-            return BadRequest(new
-            {
-                message = "Başlangıç tarihi bitiş tarihinden sonra olamaz."
-            });
-        }
-
-        var allowedTypes = new[]
-        {
-            "Standard",
-            "Spatial",
-            "Gamified",
-            "Spatial Gamified"
-        };
-
-        if (!string.IsNullOrWhiteSpace(testType))
-        {
-            testType = testType.Trim();
-
-            if (!allowedTypes.Contains(testType))
-            {
-                return BadRequest(new
-                {
-                    message = "Geçersiz test türü."
-                });
-            }
-        }
-
-        // Katılımcı kodlarını tüm katılımcılar üzerinden üret.
-        // Böylece filtre değiştiğinde mevcut kodlar değişmez.
-        var participantIds = await _db.Participants
-            .AsNoTracking()
-            .OrderBy(p => p.Id)
-            .Select(p => p.Id)
-            .ToListAsync();
-
-        var participantCodes = participantIds
-            .Select((id, index) => new
-            {
-                Id = id,
-                Code = $"P{index + 1:D3}"
-            })
-            .ToDictionary(p => p.Id, p => p.Code);
-
-        var query = _db.TestSessions
-            .AsNoTracking()
-            .Where(s => s.CompletedAtUtc.HasValue);
-
-        if (!string.IsNullOrWhiteSpace(testType))
-        {
-            query = query.Where(s => s.TestType == testType);
-        }
-
-        if (nBackLevel.HasValue)
-        {
-            query = query.Where(
-                s => s.NBackLevel == nBackLevel.Value
-            );
-        }
-
-        if (from.HasValue)
-        {
-            var startDate = from.Value.Date;
-
-            query = query.Where(
-                s => s.StartedAtUtc >= startDate
-            );
-        }
-
-        if (to.HasValue)
-        {
-            var endDateExclusive = to.Value.Date.AddDays(1);
-
-            query = query.Where(
-                s => s.StartedAtUtc < endDateExclusive
-            );
-        }
-
-        var sessions = await query
-            .OrderByDescending(s => s.StartedAtUtc)
-            .Select(s => new
-            {
-                s.Id,
-                s.ParticipantId,
-                s.TestType,
-                s.NBackLevel,
-                s.TotalTrials,
-                s.CorrectCount,
-                s.ErrorCount,
-                s.AccuracyPercent,
-                s.AverageReactionTimeMs,
-                s.TotalDurationMs,
-                s.StartedAtUtc,
-                s.CompletedAtUtc
-            })
-            .ToListAsync();
-
-        // Araştırmacı yanıtında ParticipantId ve UserId gösterilmez.
-        var results = sessions
-            .Select(s => new
-            {
-                id = s.Id,
-
-                participantCode =
-                    participantCodes.TryGetValue(
-                        s.ParticipantId,
-                        out var code
-                    )
-                        ? code
-                        : "Anonim",
-
-                testType = s.TestType,
-                nBackLevel = s.NBackLevel,
-                totalTrials = s.TotalTrials,
-                correctCount = s.CorrectCount,
-                errorCount = s.ErrorCount,
-                accuracyPercent = s.AccuracyPercent,
-
-                averageReactionTimeMs =
-                    s.AverageReactionTimeMs,
-
-                totalDurationMs = s.TotalDurationMs,
-
-                startedAtUtc = s.StartedAtUtc,
-                completedAtUtc = s.CompletedAtUtc
-            })
-            .ToList();
-
-        var reactionTimes = sessions
-            .Where(s =>
-                s.AverageReactionTimeMs.HasValue &&
-                s.AverageReactionTimeMs.Value >= 0
-            )
-            .Select(s => s.AverageReactionTimeMs!.Value)
-            .ToList();
-
-        var validDurations = sessions
-            .Where(s =>
-                s.TotalDurationMs.HasValue &&
-                s.TotalDurationMs.Value >= 0
-            )
-            .Select(s => s.TotalDurationMs!.Value)
-            .ToList();
-
-        var summary = new
-        {
-            totalTests = sessions.Count,
-
-            totalParticipants = sessions
-                .Select(s => s.ParticipantId)
-                .Distinct()
-                .Count(),
-
-            totalTrials = sessions.Sum(
-                s => s.TotalTrials
-            ),
-
-            averageAccuracyPercent = sessions.Count > 0
-                ? Math.Round(
-                    sessions.Average(
-                        s => s.AccuracyPercent ?? 0
-                    ),
-                    2
-                )
-                : 0,
-
-            averageReactionTimeMs = reactionTimes.Count > 0
-                ? Math.Round(
-                    reactionTimes.Average(),
-                    2
-                )
-                : (double?)null,
-
-            averageDurationMs = validDurations.Count > 0
-                ? (double?)Math.Round(
-                    validDurations.Average(),
-                    2
-                )
-                : null
-        };
-
-        return Ok(new
-        {
-            summary,
-            results
         });
     }
 }
