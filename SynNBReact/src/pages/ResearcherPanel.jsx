@@ -6,7 +6,7 @@ import {
   LevelLineChart,
 } from "../components/researcher/Charts.jsx";
 import { LEVELS, SERIES_COLORS, TEST_TYPES } from "../components/researcher/chartTheme.js";
-import { AssumptionsPanel, OutliersPanel } from "../components/researcher/DiagnosticsPanels.jsx";
+import { AssumptionsPanel, KeyFindingsPanel, OutliersPanel } from "../components/researcher/DiagnosticsPanels.jsx";
 import {
   downloadExport,
   getAnalysis,
@@ -387,6 +387,11 @@ function ResearcherPanel() {
         />
       </div>
 
+      <div className="rp-grid-2">
+        <KeyFindingsPanel findings={accuracy?.keyFindings} unit="%" title="Key findings: accuracy" compact />
+        <KeyFindingsPanel findings={reaction?.keyFindings} unit="ms" title="Key findings: reaction time" compact />
+      </div>
+
       {summary?.sessionsWithDataNotes > 0 && (
         <div className="rp-note">
           {summary.sessionsWithDataNotes} session(s) had data corrections (duplicate trial records or test type
@@ -545,6 +550,19 @@ function ResearcherPanel() {
 
     return (
       <>
+        <KeyFindingsPanel
+          findings={a.keyFindings}
+          unit={unit}
+          actions={
+            <ExportButton
+              label="Export CSV"
+              path="analysis.csv"
+              params={{ ...statParams, table: "key-findings" }}
+              onError={handleError}
+            />
+          }
+        />
+
         <Section
           title="Sample"
           description={`Measure: ${METRICS.find((m) => m.id === a.metric)?.label} · Repeated sessions: ${
@@ -771,8 +789,9 @@ function ResearcherPanel() {
         </div>
         <div className="rp-export-card">
           <h3>Analysis tables</h3>
-          <p>Descriptive statistics, omnibus and pairwise tests, the participant × condition data matrix, assumption checks and outliers.</p>
+          <p>Key findings, descriptive statistics, omnibus and pairwise tests, the participant × condition data matrix, assumption checks and outliers.</p>
           <div className="rp-actions">
+            <ExportButton label="Key findings" path="analysis.csv" params={{ ...statParams, table: "key-findings" }} onError={handleError} />
             <ExportButton label="Descriptives" path="analysis.csv" params={{ ...statParams, table: "descriptives" }} onError={handleError} />
             <ExportButton label="Friedman / ANOVA" path="analysis.csv" params={{ ...statParams, table: "omnibus" }} onError={handleError} />
             <ExportButton label="Pairwise" path="analysis.csv" params={{ ...statParams, table: "pairwise" }} onError={handleError} />
@@ -784,7 +803,7 @@ function ResearcherPanel() {
         </div>
         <div className="rp-export-card">
           <h3>Report</h3>
-          <p>A printable report with the summary, a chart and all test tables. Print it to PDF if needed.</p>
+          <p>A printable report with the key findings, a chart and all test tables. Print it to PDF if needed.</p>
           <ExportButton label="Download report (HTML)" path="report.html" params={statParams} onError={handleError} />
         </div>
         <div className="rp-export-card">

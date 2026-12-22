@@ -487,6 +487,7 @@ Run migration commands from the backend project directory, and ensure the correc
 The Researcher Panel (`/researcher`) reads completed sessions from the database and shows:
 
 - Overview: participants, completed tests, trials, overall accuracy, mean reaction time and mean test duration, with charts by test type and N-Back level.
+- Key findings (Overview and Statistical Analysis): a written summary generated from the current data and filters. It ranks the test types (mean of the three levels, participants with all 12 conditions), names the best one (highest accuracy or fastest reaction time), says whether the difference is statistically significant using the test recommended by the assumption checks, and describes the effect of the N-Back level.
 - Participant Results: filterable session table (test type, level, participant, date) with trial-level details.
 - Statistical Analysis: descriptive statistics, Wilcoxon signed-rank tests, paired samples t-tests (Cohen's dz), Friedman tests (Kendall's W), one-way repeated measures ANOVA (partial η²) and Bonferroni correction, for accuracy or reaction time.
 - Assumptions & Test Choice: warnings about the data (small N, ceiling effects, skewed reaction times), Shapiro-Wilk normality per condition and on paired differences, Mauchly's sphericity test with the Greenhouse-Geisser correction, and the recommended test for each comparison (paired t-test or Wilcoxon; repeated measures ANOVA, its Greenhouse-Geisser correction or Friedman) with the reasons.

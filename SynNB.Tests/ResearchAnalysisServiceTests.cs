@@ -88,6 +88,39 @@ public class ResearchAnalysisServiceTests
         Assert.False(full.Computed);
     }
 
+    [Fact]
+    public void Key_findings_name_the_best_test_type_from_the_data()
+    {
+        var sessions = new List<SessionRecord>();
+        var noise = new[] { 0, 1, -1, 2, 0, -2, 1, 0, -1, 1, 2, 0 };
+        for (var p = 0; p < 12; p++)
+            foreach (var level in TestTypes.Levels)
+                for (var t = 0; t < TestTypes.All.Length; t++)
+                {
+                    var bonus = TestTypes.All[t] == "Gamified" ? 4 : 0;
+                    var correct = Math.Clamp(15 - level + bonus + (noise[(p + t + level) % noise.Length] > 0 ? 1 : 0), 0, 20);
+                    sessions.Add(Session($"P{p + 1:D3}", TestTypes.All[t], level, correct, 10));
+                }
+
+        var findings = new ResearchAnalysisService().Analyze(sessions, new AnalysisOptions()).KeyFindings;
+
+        Assert.Equal("Gamified", findings.BestTestType);
+        Assert.Equal(1, findings.Ranking.Single(r => r.TestType == "Gamified").Rank);
+        Assert.True(findings.BestIsSignificant);
+        Assert.Contains("Gamified", findings.Headline);
+        Assert.Contains(findings.Items, i => i.Kind == "levels" && i.Text.StartsWith("Accuracy decreased"));
+    }
+
+    [Fact]
+    public void Key_findings_report_too_little_data()
+    {
+        var sessions = CompleteParticipant("P001", 18);
+        var findings = new ResearchAnalysisService().Analyze(sessions, new AnalysisOptions()).KeyFindings;
+
+        Assert.Null(findings.BestTestType);
+        Assert.Empty(findings.Ranking);
+    }
+
     [Theory]
     [InlineData("Spatial-Gamified", "Spatial Gamified")]
     [InlineData(" spatial_gamified ", "Spatial Gamified")]

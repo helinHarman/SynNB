@@ -179,12 +179,13 @@ public class ResearcherController : ControllerBase
             "assumptions-conditions" => AssumptionsConditionsCsv(report!),
             "outliers" => OutliersCsv(report!),
             "mahalanobis" => MahalanobisCsv(report!),
+            "key-findings" => KeyFindingsCsv(report!),
             _ => null
         };
 
         if (csv == null)
         {
-            return BadRequest(new { message = "table: descriptives, pairwise, omnibus, cells, assumptions-pairwise, assumptions-omnibus, assumptions-conditions, outliers veya mahalanobis olmalı." });
+            return BadRequest(new { message = "table: descriptives, pairwise, omnibus, cells, assumptions-pairwise, assumptions-omnibus, assumptions-conditions, outliers, mahalanobis veya key-findings olmalı." });
         }
 
         return csv.ToFile($"synnb_{table}_{report!.Metric}_{report.SessionRule}_{Stamp()}.csv");
@@ -431,6 +432,20 @@ public class ResearcherController : ControllerBase
         foreach (var o in r.Outliers.Flagged)
             csv.Row(o.ParticipantCode, o.NBackLevel, o.TestType, o.Value, o.ZScore, o.ZFlag, o.GrubbsFlag,
                 o.GrubbsG, o.GrubbsCritical, o.BoxPlotFlag);
+
+        return csv;
+    }
+
+    private static CsvBuilder KeyFindingsCsv(AnalysisReport r)
+    {
+        var k = r.KeyFindings;
+        var csv = new CsvBuilder("Section", "Rank", "TestType", r.Metric, "Significant", "Text");
+
+        csv.Row("headline", null, k.BestTestType, k.BestMean, k.BestIsSignificant, k.Headline);
+        foreach (var rank in k.Ranking)
+            csv.Row("ranking", rank.Rank, rank.TestType, rank.Mean, null, null);
+        foreach (var item in k.Items)
+            csv.Row(item.Kind, null, null, null, item.Significant, item.Text);
 
         return csv;
     }

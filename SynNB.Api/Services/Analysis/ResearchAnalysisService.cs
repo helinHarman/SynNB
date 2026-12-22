@@ -122,7 +122,8 @@ public record AnalysisReport(
     IReadOnlyList<CellValue> Cells,
     IReadOnlyList<string> Notes,
     AssumptionReport Assumptions,
-    OutlierReport Outliers);
+    OutlierReport Outliers,
+    KeyFindings KeyFindings);
 
 public partial class ResearchAnalysisService
 {
@@ -240,6 +241,11 @@ public partial class ResearchAnalysisService
             multiSessionCells,
             incomplete);
 
+        var assumptions = CheckAssumptions(comparisonSets, cells, participants, lookup, omnibus, options);
+        var outliers = DetectOutliers(cells, participants, lookup);
+        var keyFindings = BuildKeyFindings(options, descriptives, pairwise, omnibus, assumptions, outliers,
+            participants, lookup);
+
         return new AnalysisReport(
             DateTime.UtcNow,
             options.Metric == AnalysisMetric.Accuracy ? "accuracy" : "reactionTime",
@@ -256,8 +262,9 @@ public partial class ResearchAnalysisService
             omnibus,
             cells,
             notes,
-            CheckAssumptions(comparisonSets, cells, participants, lookup, omnibus, options),
-            DetectOutliers(cells, participants, lookup));
+            assumptions,
+            outliers,
+            keyFindings);
     }
 
     private static List<CellValue> BuildCells(

@@ -93,6 +93,12 @@ Measure: {{E(r.MetricLabel)}} ({{E(r.Unit)}}) · Repeated sessions: {{E(ruleText
             html.Append("</table>");
         }
 
+        var k = r.KeyFindings;
+        html.Append($"<h2>Key findings – {E(r.MetricLabel)}</h2><p><b>{E(k.Headline)}</b></p><ul>");
+        foreach (var item in k.Items)
+            html.Append($"<li>{E(item.Text)}</li>");
+        html.Append("</ul>");
+
         html.Append($"<h2>Descriptive statistics – {E(r.MetricLabel)}</h2>");
         html.Append(BarChart(r));
         html.Append("<table><tr><th>Level</th><th class=\"l\">Test type</th><th>N</th><th>Mean</th><th>Median</th><th>SD</th>" +

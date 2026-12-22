@@ -400,3 +400,56 @@ export function OutliersPanel({ analysis, exportButton }) {
     </>
   );
 }
+
+// Güncel veriden üretilen sözlü özet: en iyi test türü, anlamlılık ve seviye etkisi.
+export function KeyFindingsPanel({ findings, unit, title = "Key findings", actions, compact = false }) {
+  if (!findings) return null;
+  const format = (v) => (unit === "%" ? `${num(v, 1)}%` : `${num(v, 0)} ms`);
+  const verdict =
+    findings.bestIsSignificant === true
+      ? { label: "Statistically supported", className: "rp-sig-yes" }
+      : findings.bestTestType
+        ? { label: "Not statistically conclusive", className: "rp-sig-warn" }
+        : null;
+
+  return (
+    <Block
+      title={title}
+      description={`Written automatically from the current data and filters (${findings.direction}).`}
+      actions={actions}
+    >
+      <div className="rp-findings">
+        <div className="rp-findings-head">
+          <p className="rp-findings-headline">{findings.headline}</p>
+          {verdict && <span className={`rp-sig ${verdict.className}`}>{verdict.label}</span>}
+        </div>
+
+        {findings.ranking.length > 0 && (
+          <ol className="rp-ranking" aria-label="Test types ranked by mean">
+            {findings.ranking.map((r) => (
+              <li key={r.testType} className={r.rank === 1 ? "rp-ranking-top" : undefined}>
+                <span className="rp-ranking-pos">{r.rank}</span>
+                <TypeCell type={r.testType} />
+                <strong>{format(r.mean)}</strong>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {compact ? (
+          <p className="rp-muted rp-small">Test results and details: Statistical Analysis tab.</p>
+        ) : (
+          <ul className="rp-findings-list">
+            {findings.items.map((item) => (
+              <li key={item.kind} className={item.kind === "caution" ? "rp-findings-caution" : undefined}>
+                {item.significant === true && <span className="rp-sig rp-sig-yes">Significant</span>}
+                {item.significant === false && <span className="rp-sig rp-sig-no">Not significant</span>}
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Block>
+  );
+}
