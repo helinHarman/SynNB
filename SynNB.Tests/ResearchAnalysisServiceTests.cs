@@ -121,6 +121,23 @@ public class ResearchAnalysisServiceTests
         Assert.Empty(findings.Ranking);
     }
 
+    [Fact]
+    public void Delays_are_estimated_from_save_times_and_reaction_times()
+    {
+        var start = new DateTime(2026, 12, 15, 18, 9, 27, DateTimeKind.Utc);
+        var delays = DelayAnalysis.EstimateDelays(new (int, DateTime, double?)[]
+        {
+            (1, start, 4710),
+            (2, start.AddMilliseconds(11954), 11281),
+            (3, start.AddMilliseconds(12954), null),   // no reaction time
+            (4, start.AddMilliseconds(13954), 1200),   // longer than the interval: not usable
+            (6, start.AddMilliseconds(16954), 500)     // trial 5 is missing
+        });
+
+        Assert.Equal(new[] { 2 }, delays.Keys);
+        Assert.Equal(673, delays[2], 6);
+    }
+
     [Theory]
     [InlineData("Spatial-Gamified", "Spatial Gamified")]
     [InlineData(" spatial_gamified ", "Spatial Gamified")]

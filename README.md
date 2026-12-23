@@ -492,7 +492,8 @@ The Researcher Panel (`/researcher`) reads completed sessions from the database 
 - Statistical Analysis: descriptive statistics, Wilcoxon signed-rank tests, paired samples t-tests (Cohen's dz), Friedman tests (Kendall's W), one-way repeated measures ANOVA (partial η²) and Bonferroni correction, for accuracy or reaction time.
 - Assumptions & Test Choice: warnings about the data (small N, ceiling effects, skewed reaction times), Shapiro-Wilk normality per condition and on paired differences, Mauchly's sphericity test with the Greenhouse-Geisser correction, and the recommended test for each comparison (paired t-test or Wilcoxon; repeated measures ANOVA, its Greenhouse-Geisser correction or Friedman) with the reasons.
 - Outliers: univariate flags per condition (z-score |z| > 3.29, iterative Grubbs test at α = .05, box plot 1.5 × IQR) and multivariate flags with the Mahalanobis distance against χ² (p < .001). Flagged values are never removed from the analyses automatically.
-- Export: filtered sessions CSV, analysis tables CSV (including assumption checks, outliers and Mahalanobis distances), analysis JSON and a printable HTML report.
+- Delays: the estimated delay between an answer and the next stimulus, per condition, session and trial. It is calculated from existing records as `CreatedAtUtc(k) − CreatedAtUtc(k − 1) − ReactionTimeMs(k)`. `CreatedAtUtc` is set on the server, so the value is an estimate that includes network variation; the first scored trial of a session has no value.
+- Export: trial-level CSV with the estimated delays, delay summary CSV, filtered sessions CSV, analysis tables CSV (including assumption checks, outliers and Mahalanobis distances), analysis JSON and a printable HTML report.
 
 All calculations run in the API (`SynNB.Api/Services/Statistics` and `Services/Analysis`). Analysis rules:
 

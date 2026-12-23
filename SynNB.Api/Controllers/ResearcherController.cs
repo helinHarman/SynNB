@@ -84,11 +84,15 @@ public class ResearcherController : ControllerBase
                 t.IsTarget,
                 t.Response,
                 t.IsCorrect,
-                t.ReactionTimeMs
+                t.ReactionTimeMs,
+                t.CreatedAtUtc
             })
             .ToListAsync(ct);
 
         var unique = trials.GroupBy(t => t.TrialNumber).Select(g => g.First()).ToList();
+
+        var delays = DelayAnalysis.EstimateDelays(
+            unique.Select(t => (t.TrialNumber, t.CreatedAtUtc, t.ReactionTimeMs)));
 
         // Sinyal algılama sınıflaması: hedef + "match" = isabet, vb.
         var hits = unique.Count(t => t.IsTarget && t.IsCorrect == true);
@@ -107,9 +111,24 @@ public class ResearcherController : ControllerBase
                 isTarget = t.IsTarget,
                 response = t.Response,
                 isCorrect = t.IsCorrect,
-                reactionTimeMs = t.ReactionTimeMs
+                reactionTimeMs = t.ReactionTimeMs,
+                estimatedDelayMs = delays.TryGetValue(t.TrialNumber, out var delay) ? delay : (double?)null
             })
         });
+    }
+
+    // Uyaranlar arası tahmini gecikme (kayıt zamanlarından hesaplanır).
+    [HttpGet("delays")]
+    public async Task<IActionResult> GetDelays(
+        [FromQuery] DateTime? from,
+        [FromQuery] DateTime? to,
+        CancellationToken ct)
+    {
+        var error = ValidateFilter(null, null, from, to);
+        if (error != null) return error;
+
+        var trials = await _loader.LoadTrialsAsync(new SessionFilter(From: from, To: to), ct);
+        return Ok(DelayAnalysis.Build(trials));
     }
 
     // İstatistiksel analizler (tanımlayıcı, Wilcoxon, t-testi, Friedman, RM-ANOVA, Bonferroni).
@@ -143,17 +162,72 @@ public class ResearcherController : ControllerBase
         var csv = new CsvBuilder(
             "SessionId", "Participant", "TestType", "NBackLevel", "TotalTrials", "CorrectCount",
             "ErrorCount", "AccuracyPercent", "AvgReactionTimeMs", "AvgCorrectReactionTimeMs",
-            "DurationMs", "StartedAtUtc", "CompletedAtUtc", "DataNotes");
+            "DurationMs", "StartedAtUtc", "CompletedAtUtc", "DataNotes", "AvgEstimatedDelayMs");
 
         foreach (var s in sessions)
         {
             csv.Row(s.SessionId, s.ParticipantCode, s.TestType, s.NBackLevel, s.TotalTrials,
                 s.CorrectCount, s.ErrorCount, s.AccuracyPercent, s.AverageReactionTimeMs,
                 s.AverageCorrectReactionTimeMs, s.TotalDurationMs, s.StartedAtUtc, s.CompletedAtUtc,
-                string.Join(" | ", s.DataNotes));
+                string.Join(" | ", s.DataNotes), s.AverageEstimatedDelayMs);
         }
 
         return csv.ToFile($"synnb_sessions_{Stamp()}.csv");
+    }
+
+    // Deneme düzeyinde veri: her satır bir deneme, uyarandan önceki tahmini gecikmeyle.
+    [HttpGet("export/trials.csv")]
+    public async Task<IActionResult> ExportTrials(
+        [FromQuery] string? testType,
+        [FromQuery] int? nBackLevel,
+        [FromQuery] DateTime? from,
+        [FromQuery] DateTime? to,
+        [FromQuery] string? participant,
+        CancellationToken ct)
+    {
+        var error = ValidateFilter(testType, nBackLevel, from, to);
+        if (error != null) return error;
+
+        var trials = await _loader.LoadTrialsAsync(
+            new SessionFilter(testType, nBackLevel, from, to, participant), ct);
+
+        var csv = new CsvBuilder(
+            "SessionId", "Participant", "TestType", "NBackLevel", "TrialNumber", "Stimulus", "IsTarget",
+            "Response", "IsCorrect", "ReactionTimeMs", "EstimatedDelayBeforeStimulusMs", "SavedAtUtc");
+
+        foreach (var t in trials)
+        {
+            csv.Row(t.Session.SessionId, t.Session.ParticipantCode, t.Session.TestType, t.Session.NBackLevel,
+                t.TrialNumber, t.Stimulus, t.IsTarget, t.Response, t.IsCorrect, t.ReactionTimeMs,
+                t.EstimatedDelayMs, t.CreatedAtUtc.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", Inv));
+        }
+
+        return csv.ToFile($"synnb_trials_{Stamp()}.csv");
+    }
+
+    [HttpGet("export/delays.csv")]
+    public async Task<IActionResult> ExportDelays(
+        [FromQuery] DateTime? from,
+        [FromQuery] DateTime? to,
+        CancellationToken ct)
+    {
+        var error = ValidateFilter(null, null, from, to);
+        if (error != null) return error;
+
+        var trials = await _loader.LoadTrialsAsync(new SessionFilter(From: from, To: to), ct);
+        var report = DelayAnalysis.Build(trials);
+
+        var csv = new CsvBuilder("Scope", "NBackLevel", "TestType", "Sessions", "Delays", "MeanMs",
+            "MedianMs", "SDMs", "MinMs", "MaxMs", "P95Ms");
+
+        void Add(string scope, int? level, string? type, int sessions, DelayStats d) =>
+            csv.Row(scope, level, type, sessions, d.Trials, d.Mean, d.Median, d.StdDev, d.Min, d.Max, d.P95);
+
+        Add("all", null, null, report.Sessions.Count, report.Overall);
+        foreach (var row in report.Rows)
+            Add(row.Scope, row.NBackLevel, row.TestType, row.Sessions, row.Delay);
+
+        return csv.ToFile($"synnb_estimated_delays_{Stamp()}.csv");
     }
 
     [HttpGet("export/analysis.csv")]

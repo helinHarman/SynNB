@@ -537,3 +537,8 @@
   background: #fffbeb;
   color: #78350f !important;
 }
+
+.rp-delay-sessions {
+  max-height: 520px;
+  overflow-y: auto;
+}

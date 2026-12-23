@@ -7,9 +7,11 @@ import {
 } from "../components/researcher/Charts.jsx";
 import { LEVELS, SERIES_COLORS, TEST_TYPES } from "../components/researcher/chartTheme.js";
 import { AssumptionsPanel, KeyFindingsPanel, OutliersPanel } from "../components/researcher/DiagnosticsPanels.jsx";
+import { DelaysPanel } from "../components/researcher/DelaysPanel.jsx";
 import {
   downloadExport,
   getAnalysis,
+  getDelays,
   getSessionDetail,
   getSessions,
   UnauthorizedError,
@@ -25,6 +27,7 @@ const TABS = [
   { id: "statistics", label: "Statistical Analysis" },
   { id: "assumptions", label: "Assumptions & Test Choice" },
   { id: "outliers", label: "Outliers" },
+  { id: "delays", label: "Delays" },
   { id: "export", label: "Export" },
 ];
 
@@ -220,6 +223,8 @@ function ResearcherPanel() {
   const [selectedSessionId, setSelectedSessionId] = useState(null);
   const [detailState, setDetailState] = useState({ id: null, data: null });
 
+  const [delayState, setDelayState] = useState({ key: null, report: null });
+
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -297,6 +302,24 @@ function ResearcherPanel() {
 
     return () => controller.abort();
   }, [resultsKey, resultFilters, handleError]);
+
+  // Tahmini gecikmeler: yalnızca sekme açıkken yüklenir.
+  const delayKey = `${JSON.stringify(dateParams)}#${refreshKey}`;
+  const delaysOpen = tab === "delays";
+
+  useEffect(() => {
+    if (!delaysOpen) return undefined;
+
+    const controller = new AbortController();
+
+    getDelays(dateParams, controller.signal)
+      .then((report) => setDelayState({ key: delayKey, report }))
+      .catch((err) => {
+        if (!controller.signal.aborted) handleError(err);
+      });
+
+    return () => controller.abort();
+  }, [delaysOpen, delayKey, dateParams, handleError]);
 
   // Oturum ayrıntısı.
   useEffect(() => {
@@ -774,6 +797,22 @@ function ResearcherPanel() {
       <div className="researcher-state-message">Loading analysis…</div>
     );
 
+  const renderDelays = () =>
+    delayState.key === delayKey ? (
+      <DelaysPanel
+        report={delayState.report}
+        summaryExport={
+          <ExportButton label="Export CSV" path="delays.csv" params={dateParams} onError={handleError} />
+        }
+        trialsExport={
+          <ExportButton label="Export trial-level CSV" path="trials.csv" params={dateParams} onError={handleError} />
+        }
+        onSelectSession={setSelectedSessionId}
+      />
+    ) : (
+      !error && <div className="researcher-state-message">Loading delays…</div>
+    );
+
   const renderExport = () => (
     <Section
       title="Export"
@@ -786,6 +825,14 @@ function ResearcherPanel() {
           <h3>Filtered session data</h3>
           <p>The Participant Results table with its current filters, one row per session.</p>
           <ExportButton label="Download CSV" path="sessions.csv" params={resultFilters} onError={handleError} />
+        </div>
+        <div className="rp-export-card">
+          <h3>Estimated delays</h3>
+          <p>Trial-level data with the estimated delay before each stimulus, and the delay summary per condition.</p>
+          <div className="rp-actions">
+            <ExportButton label="Trial data" path="trials.csv" params={dateParams} onError={handleError} />
+            <ExportButton label="Delay summary" path="delays.csv" params={dateParams} onError={handleError} />
+          </div>
         </div>
         <div className="rp-export-card">
           <h3>Analysis tables</h3>
@@ -918,6 +965,7 @@ function ResearcherPanel() {
         {tab === "statistics" && renderStatistics()}
         {tab === "assumptions" && renderDiagnostics(AssumptionsPanel)}
         {tab === "outliers" && renderDiagnostics(OutliersPanel)}
+        {tab === "delays" && renderDelays()}
         {tab === "export" && renderExport()}
       </main>
 
@@ -1005,6 +1053,7 @@ function ResearcherPanel() {
                         <th>Response</th>
                         <th>Result</th>
                         <th>Reaction time</th>
+                        <th>Est. delay before</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1016,6 +1065,7 @@ function ResearcherPanel() {
                           <td>{t.response ?? "—"}</td>
                           <td>{t.isCorrect == null ? "—" : t.isCorrect ? "Correct" : "Error"}</td>
                           <td>{t.reactionTimeMs == null ? "—" : `${formatNumber(t.reactionTimeMs, 0)} ms`}</td>
+                          <td>{t.estimatedDelayMs == null ? "—" : `${formatNumber(t.estimatedDelayMs, 0)} ms`}</td>
                         </tr>
                       ))}
                     </tbody>

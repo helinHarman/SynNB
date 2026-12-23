@@ -59,6 +59,10 @@ export function getAnalysis(options, signal) {
   return getJson("analysis", options, signal);
 }
 
+export function getDelays(options, signal) {
+  return getJson("delays", options, signal);
+}
+
 // Dosyayı belirteçle indirip tarayıcıda kaydettirir.
 export async function downloadExport(path, params) {
   const response = await authorizedFetch(`export/${path}`, params);

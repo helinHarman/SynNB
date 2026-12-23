@@ -333,7 +333,7 @@ public partial class ResearchAnalysisService
     }
 
     // numpy.percentile (doğrusal enterpolasyon) ile aynı çeyrekler; Tukey 1.5×IQR bıyıkları.
-    private static BoxPlotRow BoxPlot(int level, string type, List<double> values)
+    internal static BoxPlotRow BoxPlot(int level, string type, List<double> values)
     {
         if (values.Count == 0)
         {
@@ -366,7 +366,7 @@ public partial class ResearchAnalysisService
             sorted);
     }
 
-    private static double Quantile(double[] sorted, double q)
+    internal static double Quantile(double[] sorted, double q)
     {
         var position = (sorted.Length - 1) * q;
         var lower = (int)Math.Floor(position);

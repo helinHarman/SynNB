@@ -47,7 +47,20 @@ public record SessionRecord(
     long? TotalDurationMs,
     DateTime StartedAtUtc,
     DateTime? CompletedAtUtc,
-    IReadOnlyList<string> DataNotes);
+    IReadOnlyList<string> DataNotes,
+    double? AverageEstimatedDelayMs = null);
+
+// Deneme düzeyinde kayıt (gecikme sekmesi ve deneme dışa aktarımı için).
+public record TrialRecord(
+    SessionRecord Session,
+    int TrialNumber,
+    string Stimulus,
+    bool IsTarget,
+    string? Response,
+    bool? IsCorrect,
+    double? ReactionTimeMs,
+    double? EstimatedDelayMs,
+    DateTime CreatedAtUtc);
 
 public record SessionFilter(
     string? TestType = null,
@@ -135,7 +148,8 @@ public class ResearchDataLoader
                 t.TestSessionId,
                 t.TrialNumber,
                 t.IsCorrect,
-                t.ReactionTimeMs
+                t.ReactionTimeMs,
+                t.CreatedAtUtc
             })
             .ToListAsync(ct);
 
@@ -235,11 +249,57 @@ public class ResearchDataLoader
                 s.CompletedAtUtc.HasValue
                     ? DateTime.SpecifyKind(s.CompletedAtUtc.Value, DateTimeKind.Utc)
                     : null,
-                notes));
+                notes,
+                DelayAnalysis
+                    .EstimateDelays(unique.Select(t => (t.TrialNumber, t.CreatedAtUtc, t.ReactionTimeMs)))
+                    .Values
+                    .Average(d => (double?)d)));
         }
 
         return records
             .OrderByDescending(r => r.StartedAtUtc)
             .ToList();
+    }
+
+    public async Task<List<TrialRecord>> LoadTrialsAsync(
+        SessionFilter filter,
+        CancellationToken ct = default)
+    {
+        var sessions = await LoadCompletedSessionsAsync(filter, ct);
+        var sessionIds = sessions.Select(s => s.SessionId).ToList();
+
+        var rows = await _db.TrialResults
+            .AsNoTracking()
+            .Where(t => sessionIds.Contains(t.TestSessionId))
+            .ToListAsync(ct);
+
+        var bySession = rows.ToLookup(t => t.TestSessionId);
+        var records = new List<TrialRecord>();
+
+        foreach (var session in sessions)
+        {
+            // Oturum özetiyle aynı kural: her deneme numarası için ilk kayıt.
+            var trials = bySession[session.SessionId]
+                .GroupBy(t => t.TrialNumber)
+                .Select(g => g.OrderBy(t => t.Id).First())
+                .OrderBy(t => t.TrialNumber)
+                .ToList();
+
+            var delays = DelayAnalysis.EstimateDelays(
+                trials.Select(t => (t.TrialNumber, t.CreatedAtUtc, t.ReactionTimeMs)));
+
+            records.AddRange(trials.Select(t => new TrialRecord(
+                session,
+                t.TrialNumber,
+                t.Stimulus,
+                t.IsTarget,
+                t.Response,
+                t.IsCorrect,
+                t.ReactionTimeMs,
+                delays.TryGetValue(t.TrialNumber, out var delay) ? delay : null,
+                DateTime.SpecifyKind(t.CreatedAtUtc, DateTimeKind.Utc))));
+        }
+
+        return records;
     }
 }
